@@ -405,15 +405,16 @@ test("location and FAQ expose direct-answer information", () => {
   assert.match(location, /eventName="phone_click"/);
   assert.match(location, /eventName="naver_map_click"/);
   assert.match(location, /<VisitFacts \/>/);
-  assert.match(location, /설·추석 당일/);
+  assert.match(location, /STORE\.holidayClosure/);
   assert.match(location, /휠체어/);
   assert.match(location, /STORE\.accessibility\.join\(" · "\)/);
   for (const fact of [
-    "화~금 11:00~22:00",
-    "화~금 15:30~16:30 브레이크타임",
+    "formatOpeningPeriod",
+    "formatBreakTime",
+    "formatClosureSummary",
     "건물 뒤 무료 지상주차장",
   ]) assert.ok(location.includes(fact), fact);
-  assert.match(location, /\$\{STORE\.regularClosure\} · \$\{STORE\.holidayClosure\} 휴무/);
+  assert.doesNotMatch(location, /11:00~22:00|15:30~16:30|21:00/);
 
   for (const source of [
     "FAQ_ITEMS",
@@ -447,12 +448,12 @@ test("FAQ route highlights current group-size and corkage answers", () => {
 test("location panel reads current closure and last-order facts from STORE", () => {
   const panel = read("components/site/location-panel.tsx");
 
-  for (const fact of ["regularClosure", "holidayClosure", "lastOrder"]) {
+  for (const fact of ["breakTime", "publicHolidayPolicy", "lastOrder"]) {
     assert.ok(panel.includes(`STORE.${fact}`), fact);
   }
-  assert.match(panel, /weekend\.label\}은 브레이크타임 없음/);
-  assert.match(panel, /명절 휴무: \{STORE\.holidayClosure\}/);
-  assert.doesNotMatch(panel, /공휴일/);
+  assert.match(panel, /formatClosureSummary\(STORE\)/);
+  assert.match(panel, /formatBreakTime\(STORE\.breakTime\)/);
+  assert.match(panel, /period\.displayCloses/);
 });
 
 test("FAQ list can explicitly expose every answer without changing its default", () => {

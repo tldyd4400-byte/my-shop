@@ -5,6 +5,7 @@ import test from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
 import * as storeContent from "../lib/content/store.ts";
+import * as openingHours from "../lib/content/opening-hours.ts";
 import * as metadata from "../lib/seo/metadata.ts";
 import * as schema from "../lib/seo/schema.ts";
 
@@ -224,13 +225,10 @@ test("home V6 visit facts expose hours, closures, parking, and accessible family
   const facts = read("components/site/visit-facts.tsx");
   assert.match(facts, /aria-labelledby="visit-facts-title"/);
   assert.match(facts, /id="visit-facts-title"/);
-  assert.match(facts, /const \[weekdayLunch, weekdayDinner, weekend\] = STORE\.openingPeriods/);
-  assert.match(facts, /\$\{weekdayLunch\.opens\}~\$\{weekdayDinner\.closes\} · \$\{weekdayLunch\.closes\}~\$\{weekdayDinner\.opens\} 브레이크타임/);
-  assert.match(facts, /\$\{weekend\.opens\}~\$\{weekend\.closes\} · 브레이크타임 없음/);
-  assert.match(facts, /\{weekend\.label\}/);
+  assert.match(facts, /STORE\.openingPeriods\.map/);
+  assert.match(facts, /formatClosureSummary\(STORE\)/);
   assert.doesNotMatch(facts, /11:00|22:00|15:30|16:30/);
-  assert.doesNotMatch(facts, /공휴일/);
-  for (const field of ["lastOrder", "regularClosure", "holidayClosure", "parking", "familyFacilities", "accessibility"]) {
+  for (const field of ["lastOrder", "breakTime", "publicHolidayPolicy", "parking", "familyFacilities", "accessibility"]) {
     assert.ok(facts.includes(`STORE.${field}`), field);
   }
 });
@@ -325,11 +323,7 @@ test("homepage publishes local restaurant, four-item FAQ, and website schemas", 
   assert.match(source, /websiteSchema/);
   assert.match(layout, /alternates/);
   assert.match(layout, /openGraph/);
-  assert.match(content, /화~금 점심/);
-  assert.match(content, /화~금 저녁/);
-  assert.match(content, /토~일/);
-  assert.match(content, /15:30/);
-  assert.match(content, /16:30/);
+  assert.equal(schema.restaurantSchema().openingHoursSpecification.length, 2);
 });
 
 test("public body copy stays at least 16px", () => {
@@ -479,7 +473,7 @@ for (const [field, change] of [
 function renderLatestFacts(content = { STORE, MENU_ITEMS }) {
   const path = "components/site/latest-store-facts.tsx";
   const { LatestStoreFacts } = evaluateTypeScript(path, read(path), (id) =>
-    id === "@/lib/content/store" ? content : require(id),
+    id === "@/lib/content/store" ? content : id === "@/lib/content/opening-hours" ? openingHours : require(id),
   );
   return renderToStaticMarkup(LatestStoreFacts());
 }
@@ -495,16 +489,21 @@ test("V6 visit facts follow central day labels and times", () => {
   const path = "components/site/visit-facts.tsx";
   const openingPeriods = STORE.openingPeriods.map((period, index) => ({
     ...period,
-    label: ["수~금 점심", "수~금 저녁", "일요일"][index],
-    opens: index === 2 ? "11:30" : period.opens,
+    label: ["수~금", "일요일"][index],
+    opens: index === 1 ? "12:00" : period.opens,
   }));
   const { VisitFacts } = evaluateTypeScript(path, read(path), (id) =>
-    id === "@/lib/content/store" ? { ...storeContent, STORE: { ...STORE, openingPeriods } } : require(id),
+    id === "@/lib/content/store"
+      ? { ...storeContent, STORE: { ...STORE, openingPeriods } }
+      : id === "@/lib/content/opening-hours" ? openingHours : require(id),
   );
   const facts = displayedFacts(renderToStaticMarkup(VisitFacts()));
-  assert.equal(facts["수~금"], "11:00~22:00 · 15:30~16:30 브레이크타임");
-  assert.equal(facts.일요일, "11:30~22:00 · 브레이크타임 없음");
-  assert.equal(facts.휴무, `${STORE.regularClosure} · ${STORE.holidayClosure}`);
+  assert.equal(facts["수~금"], "16:00~24:00");
+  assert.equal(facts.일요일, "12:00~24:00");
+  assert.equal(facts.브레이크타임, "없음");
+  assert.equal(facts.라스트오더, "23:00");
+  assert.equal(facts.휴무, "매주 월요일 · 설·추석 당일 휴무");
+  assert.equal(facts["공휴일 안내"], STORE.publicHolidayPolicy);
 });
 
 function menuProofItems(items) {
@@ -546,38 +545,36 @@ for (const [field, change] of [
 test("V6 latest facts preserve the approved current display", () => {
   const html = renderLatestFacts();
   assert.deepEqual(displayedFacts(html), {
-    영업: "화~금 11:00~22:00 · 15:30~16:30 브레이크 · 토~일 11:00~22:00 · 매주 월요일",
+    영업: "화~금 16:00~24:00 · 토·일·공휴일 11:30~24:00 · 브레이크타임 없음 · 매주 월요일",
     "대표 세트": "매운·간장 19,900원 · 2인 이상",
     주차: STORE.parking,
     단체: `2~52명 · ${STORE.privateHire}`,
   });
   assert.ok(html.includes(STORE.verificationSource));
+  assert.ok(html.includes(STORE.hoursVerificationSource));
+  assert.ok(html.includes(`<time dateTime="${STORE.hoursVerifiedAt}">${STORE.hoursVerifiedAt.replaceAll("-", ".")} 확인</time>`));
   assert.ok(html.includes(`<time dateTime="${STORE.verifiedAt}">${STORE.verifiedAt.replaceAll("-", ".")} 확인</time>`));
 });
 
 test("V6 latest facts follow alternate opening-period labels", () => {
   const openingPeriods = STORE.openingPeriods.map((period, index) => ({
     ...period,
-    label: ["수~금 점심", "수~금 저녁", "일~월"][index],
+    label: ["수~금", "일요일"][index],
   }));
   const facts = displayedFacts(renderLatestFacts({
     STORE: { ...STORE, openingPeriods }, MENU_ITEMS,
   }));
-  assert.match(facts.영업, /수~금 11:00~22:00/);
-  assert.match(facts.영업, /일~월 11:00~22:00/);
-  assert.doesNotMatch(facts.영업, /화~금|토~일/);
+  assert.match(facts.영업, /수~금 16:00~24:00/);
+  assert.match(facts.영업, /일요일 11:30~24:00/);
+  assert.doesNotMatch(facts.영업, /화~금|토·일/);
 });
 
-test("V6 latest facts do not merge opening periods with different day labels", () => {
-  const openingPeriods = STORE.openingPeriods.map((period, index) =>
-    index === 1 ? { ...period, label: "목~금 저녁" } : period,
-  );
+test("V6 latest facts render a single period if the central schedule changes", () => {
   const facts = displayedFacts(renderLatestFacts({
-    STORE: { ...STORE, openingPeriods }, MENU_ITEMS,
+    STORE: { ...STORE, openingPeriods: STORE.openingPeriods.slice(0, 1) }, MENU_ITEMS,
   }));
-  assert.match(facts.영업, /화~금 점심 11:00~15:30/);
-  assert.match(facts.영업, /목~금 저녁 16:30~22:00/);
-  assert.doesNotMatch(facts.영업, /화~금 11:00~22:00|브레이크/);
+  assert.match(facts.영업, /화~금 16:00~24:00/);
+  assert.doesNotMatch(facts.영업, /토·일/);
 });
 
 function contentWithAlternateGroupMinimum() {
