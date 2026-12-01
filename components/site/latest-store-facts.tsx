@@ -1,3 +1,4 @@
+import { formatBreakTime, formatOpeningHours } from "@/lib/content/opening-hours";
 import { MENU_ITEMS, STORE } from "@/lib/content/store";
 
 function priceAndMinimum(price: string, minimumOrder?: number) {
@@ -14,15 +15,10 @@ export function LatestStoreFacts() {
           .map(({ name, price, minimumOrder }) => `${name} ${priceAndMinimum(price, minimumOrder)}`)
           .join(" / ");
 
-  const [weekdayLunch, weekdayDinner, weekend] = STORE.openingPeriods;
-  const weekdayLabel = weekdayLunch.label.replace(/ 점심$/, "");
-  const weekdayHours = weekdayLabel === weekdayDinner.label.replace(/ 저녁$/, "")
-    ? `${weekdayLabel} ${weekdayLunch.opens}~${weekdayDinner.closes} · ${weekdayLunch.closes}~${weekdayDinner.opens} 브레이크`
-    : `${weekdayLunch.label} ${weekdayLunch.opens}~${weekdayLunch.closes} · ${weekdayDinner.label} ${weekdayDinner.opens}~${weekdayDinner.closes}`;
   const facts = [
     {
       label: "영업",
-      value: `${weekdayHours} · ${weekend.label} ${weekend.opens}~${weekend.closes} · ${STORE.regularClosure}`,
+      value: `${formatOpeningHours(STORE.openingPeriods)} · ${formatBreakTime(STORE.breakTime)} · ${STORE.regularClosure}`,
     },
     {
       label: "대표 세트",
@@ -47,6 +43,12 @@ export function LatestStoreFacts() {
             <h2 id="latest-store-facts-title">한눈에 보는 최신 매장 정보</h2>
           </div>
           <p className="latest-store-facts-source">
+            영업시간: {STORE.hoursVerificationSource} ·{" "}
+            <time dateTime={STORE.hoursVerifiedAt}>
+              {STORE.hoursVerifiedAt.replaceAll("-", ".")} 확인
+            </time>
+            <br />
+            기타 매장 정보:{" "}
             {STORE.verificationSource} ·{" "}
             <time dateTime={STORE.verifiedAt}>
               {STORE.verifiedAt.replaceAll("-", ".")} 확인

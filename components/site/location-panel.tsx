@@ -1,11 +1,10 @@
+import { formatBreakTime, formatClosureSummary } from "@/lib/content/opening-hours";
 import { STORE } from "@/lib/content/store";
 
 import { AnalyticsLink } from "./analytics-link";
 import { LocationMap } from "./location-map";
 
 export function LocationPanel() {
-  const [, , weekend] = STORE.openingPeriods;
-
   return (
     <section className="location-panel section-pad">
       <div className="shell location-grid">
@@ -17,14 +16,14 @@ export function LocationPanel() {
               <div key={period.label}>
                 <dt>{period.label}</dt>
                 <dd>
-                  {period.opens}~{period.closes}
+                  {period.opens}~{period.displayCloses}
                 </dd>
               </div>
             ))}
           </dl>
-          <p>{weekend.label}은 브레이크타임 없음</p>
-          <p>라스트오더: {STORE.lastOrder}</p>
-          <p>정기휴무: {STORE.regularClosure} · 명절 휴무: {STORE.holidayClosure}</p>
+          <p>{formatBreakTime(STORE.breakTime)} · 라스트오더: {STORE.lastOrder}</p>
+          <p>{formatClosureSummary(STORE)}</p>
+          <p>{STORE.publicHolidayPolicy}</p>
           <p>{STORE.parking}</p>
           <AnalyticsLink
             className="button button-secondary"

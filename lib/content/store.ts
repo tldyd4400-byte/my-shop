@@ -39,9 +39,14 @@ export const STORE: StoreInfo = {
   groupParking: `${GROUP_PARKING_FACTS.location}이 있으며 ${GROUP_PARKING_FACTS.vehicleCount}는 ${GROUP_PARKING_FACTS.consultationTiming} 상담해 주세요.`,
   groupConsultation: ["희망 날짜", "희망 시간", "예상 인원"],
   corkage: "외부 주류 반입 가능 · 콜키지 무료",
-  lastOrder: "21:00",
+  lastOrder: "23:00",
+  breakTime: null,
   regularClosure: "매주 월요일",
   holidayClosure: "설·추석 당일",
+  publicHolidayPolicy: "공휴일이 월요일인 경우에도 정기휴무입니다.",
+  hoursEffectiveFrom: "2026-12-01",
+  hoursVerifiedAt: "2026-11-21",
+  hoursVerificationSource: "매장 운영자 확인",
   accessibility: ["휠체어 이용 가능 출입구", "휠체어 이용 가능 좌석", "휠체어 이용 가능 화장실"],
   familyFacilities: ["유아의자", "어린이밥"],
   placeUrl: "https://map.naver.com/p/entry/place/2021816208",
@@ -52,9 +57,8 @@ export const STORE: StoreInfo = {
     "https://map.naver.com/p/search/%EC%B6%A9%EB%B6%81%20%EC%B2%AD%EC%A3%BC%EC%8B%9C%20%ED%9D%A5%EB%8D%95%EA%B5%AC%20%EB%B0%B1%EB%B4%89%EB%A1%9C%20213-1",
   image: "/images/eomeuittul/hero-table.jpg",
   openingPeriods: [
-    { label: "화~금 점심", days: ["Tuesday", "Wednesday", "Thursday", "Friday"], opens: "11:00", closes: "15:30" },
-    { label: "화~금 저녁", days: ["Tuesday", "Wednesday", "Thursday", "Friday"], opens: "16:30", closes: "22:00" },
-    { label: "토~일", days: ["Saturday", "Sunday"], opens: "11:00", closes: "22:00" },
+    { label: "화~금", days: ["Tuesday", "Wednesday", "Thursday", "Friday"], opens: "16:00", closes: "00:00", displayCloses: "24:00" },
+    { label: "토·일·공휴일", days: ["Saturday", "Sunday"], opens: "11:30", closes: "00:00", displayCloses: "24:00" },
   ],
   verifiedAt: "2026-11-07",
   verificationSource: "네이버 스마트플레이스·공개 플레이스",
@@ -245,8 +249,8 @@ export const REVIEW_FAQ_ITEMS: readonly FaqItem[] = [
 ];
 
 export const FAQ_ITEMS: readonly FaqItem[] = [
-  { question: "월요일에도 영업하나요?", answer: "매주 월요일은 정기휴무입니다." },
-  { question: "브레이크 타임이 있나요?", answer: "화~금 15:30~16:30이며 토·일은 브레이크타임이 없습니다." },
+  { question: "월요일에도 영업하나요?", answer: `${STORE.regularClosure}은 정기휴무입니다. ${STORE.publicHolidayPolicy}` },
+  { question: "브레이크 타임이 있나요?", answer: STORE.breakTime ? `브레이크타임은 ${STORE.breakTime}입니다.` : "브레이크타임은 없습니다." },
   { question: "주차할 수 있나요?", answer: "건물 뒤 무료 지상주차장을 이용할 수 있습니다." },
   { question: "포장이나 배달이 되나요?", answer: "포장은 가능하며 배달은 운영하지 않습니다." },
   { question: "매운맛이 걱정돼요.", answer: "매운 등갈비찜과 간장 등갈비찜 중 선택할 수 있습니다." },

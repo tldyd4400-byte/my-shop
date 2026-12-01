@@ -7,6 +7,7 @@ import { LocationPanel } from "@/components/site/location-panel";
 import { ProofStrip } from "@/components/site/proof-strip";
 import { VisitFacts } from "@/components/site/visit-facts";
 import { LOCATION_MAP } from "@/lib/content/location-map";
+import { formatBreakTime, formatClosureSummary, formatOpeningPeriod } from "@/lib/content/opening-hours";
 import { FAQ_ITEMS, STORE } from "@/lib/content/store";
 import type { FaqItem } from "@/lib/content/types";
 import { createPageMetadata } from "@/lib/seo/metadata";
@@ -17,7 +18,7 @@ const VISIT_FAQS: readonly FaqItem[] = FAQ_ITEMS.slice(0, 4);
 export const metadata = createPageMetadata({
   title: "어믜뜰 오시는 길·주차 | 청주 봉명동 맛집",
   description:
-    "어믜뜰 청주봉명동본점 주소, 영업시간, 월요일·설·추석 당일 휴무, 주차와 휠체어 접근성, 네이버 길찾기 정보를 확인하세요.",
+    `어믜뜰 청주봉명동본점 주소, 영업시간, ${STORE.regularClosure}·${STORE.holidayClosure} 휴무, 주차와 휠체어 접근성, 네이버 길찾기 정보를 확인하세요.`,
   path: "/location",
   image: LOCATION_MAP.src,
   imageAlt: LOCATION_MAP.alt,
@@ -75,9 +76,9 @@ export default function LocationPage() {
 
       <ProofStrip
         items={[
-          "화~금 11:00~22:00",
-          "화~금 15:30~16:30 브레이크타임",
-          `${STORE.regularClosure} · ${STORE.holidayClosure} 휴무`,
+          ...STORE.openingPeriods.map(formatOpeningPeriod),
+          `${formatBreakTime(STORE.breakTime)} · 라스트오더 ${STORE.lastOrder}`,
+          formatClosureSummary(STORE),
           "건물 뒤 무료 지상주차장",
         ]}
       />

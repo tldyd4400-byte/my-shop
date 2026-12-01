@@ -3,6 +3,7 @@ export type OpeningPeriod = {
   days: readonly string[];
   opens: string;
   closes: string;
+  displayCloses: string;
 };
 
 export type StoreInfo = {
@@ -31,8 +32,13 @@ export type StoreInfo = {
   groupConsultation: readonly string[];
   corkage: string;
   lastOrder: string;
+  breakTime: string | null;
   regularClosure: string;
   holidayClosure: string;
+  publicHolidayPolicy: string;
+  hoursEffectiveFrom: string;
+  hoursVerifiedAt: string;
+  hoursVerificationSource: string;
   accessibility: readonly string[];
   familyFacilities: readonly string[];
   placeUrl: string;

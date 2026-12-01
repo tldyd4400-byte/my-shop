@@ -42,22 +42,18 @@ test("central content exports approved store facts", () => {
   );
   assert.deepEqual(STORE.openingPeriods, [
     {
-      label: "화~금 점심",
+      label: "화~금",
       days: ["Tuesday", "Wednesday", "Thursday", "Friday"],
-      opens: "11:00",
-      closes: "15:30",
+      opens: "16:00",
+      closes: "00:00",
+      displayCloses: "24:00",
     },
     {
-      label: "화~금 저녁",
-      days: ["Tuesday", "Wednesday", "Thursday", "Friday"],
-      opens: "16:30",
-      closes: "22:00",
-    },
-    {
-      label: "토~일",
+      label: "토·일·공휴일",
       days: ["Saturday", "Sunday"],
-      opens: "11:00",
-      closes: "22:00",
+      opens: "11:30",
+      closes: "00:00",
+      displayCloses: "24:00",
     },
   ]);
 });
@@ -119,8 +115,7 @@ test("reservation CTA links directly to the Naver booking item", () => {
   assert.doesNotMatch(STORE.bookingUrl, /search\.naver\.com/);
 });
 
-test("central content exports the verified 2026-10-23 store snapshot", () => {
-  assert.equal(STORE.lastOrder, "21:00");
+test("central content retains the verified closures, capacity, and facilities", () => {
   assert.equal(STORE.regularClosure, "매주 월요일");
   assert.equal(STORE.holidayClosure, "설·추석 당일");
   assert.equal(STORE.maxGroupSize, 52);
@@ -132,11 +127,6 @@ test("central content exports the verified 2026-10-23 store snapshot", () => {
     "휠체어 이용 가능 화장실",
   ]);
   assert.deepEqual(STORE.familyFacilities, ["유아의자", "어린이밥"]);
-  assert.deepEqual(STORE.openingPeriods, [
-    { label: "화~금 점심", days: ["Tuesday", "Wednesday", "Thursday", "Friday"], opens: "11:00", closes: "15:30" },
-    { label: "화~금 저녁", days: ["Tuesday", "Wednesday", "Thursday", "Friday"], opens: "16:30", closes: "22:00" },
-    { label: "토~일", days: ["Saturday", "Sunday"], opens: "11:00", closes: "22:00" },
-  ]);
 });
 
 test("central content exports all 17 verified menu items in four categories", () => {
@@ -195,7 +185,8 @@ test("V6 store facts carry the 2026-11-07 verification source", () => {
     STORE.verificationSource,
     "네이버 스마트플레이스·공개 플레이스",
   );
-  assert.equal(STORE.lastOrder, "21:00");
+  assert.equal(STORE.hoursVerifiedAt, "2026-11-21");
+  assert.equal(STORE.hoursVerificationSource, "매장 운영자 확인");
   assert.equal(STORE.regularClosure, "매주 월요일");
   assert.equal(STORE.holidayClosure, "설·추석 당일");
   assert.equal(STORE.minGroupSize, 2);
@@ -433,8 +424,8 @@ test("review FAQ answers visit-intent questions from central verified facts", ()
 
 test("central content exports approved FAQ, review, and dining data", () => {
   assert.deepEqual(FAQ_ITEMS, [
-    { question: "월요일에도 영업하나요?", answer: "매주 월요일은 정기휴무입니다." },
-    { question: "브레이크 타임이 있나요?", answer: "화~금 15:30~16:30이며 토·일은 브레이크타임이 없습니다." },
+    { question: "월요일에도 영업하나요?", answer: "매주 월요일은 정기휴무입니다. 공휴일이 월요일인 경우에도 정기휴무입니다." },
+    { question: "브레이크 타임이 있나요?", answer: "브레이크타임은 없습니다." },
     { question: "주차할 수 있나요?", answer: "건물 뒤 무료 지상주차장을 이용할 수 있습니다." },
     { question: "포장이나 배달이 되나요?", answer: "포장은 가능하며 배달은 운영하지 않습니다." },
     { question: "매운맛이 걱정돼요.", answer: "매운 등갈비찜과 간장 등갈비찜 중 선택할 수 있습니다." },

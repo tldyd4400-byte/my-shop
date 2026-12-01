@@ -55,7 +55,7 @@ export default function FaqPage() {
 
       <ProofStrip
         items={[
-          "월요일 정기휴무",
+          `${STORE.regularClosure} 정기휴무`,
           "반조리 포장 할인",
           "건물 뒤 무료 지상주차장",
           "최대 52명 · 콜키지 무료",

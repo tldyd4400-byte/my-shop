@@ -278,7 +278,12 @@ test("fresh sitemap routes have rendered public HTML with no forbidden developer
       const text = visibleText(html);
       assert.equal((html.match(/<h1\b/gu) ?? []).length, 1, `${route} needs exactly one H1`);
       assert.doesNotMatch(html, /naver-(?:location-pin|map-location)\.png/u, `${route} must not reference a Naver map image`);
-      assert.doesNotMatch(text, /공휴일/u, `${route} must not generalize holiday hours`);
+      assert.doesNotMatch(text, /11:00~22:00|15:30~16:30|라스트오더:?\s*21:00/u);
+      if (["/", "/location", "/store", "/faq", "/reviews"].includes(route)) {
+        for (const fact of ["화~금", "16:00~24:00", "토·일·공휴일", "11:30~24:00", "23:00", "공휴일이 월요일인 경우에도 정기휴무입니다.", "설·추석 당일 휴무"]) {
+          assert.ok(text.includes(fact), `${route} displays ${fact}`);
+        }
+      }
       const expectedMapCount = ({ "/": 1, "/location": 3, "/faq": 1, "/store": 1, "/reviews": 1, "/stories/cheongju-group-dining": 1 })[route] ?? 0;
       const mapImages = [...html.matchAll(/<img\b(?=[^>]*openstreetmap-location-pin\.png)[^>]*>/gu)];
       assert.equal(mapImages.length, expectedMapCount, `${route} static map instances`);
@@ -303,8 +308,9 @@ test("fresh sitemap routes have rendered public HTML with no forbidden developer
           "52명 모임 상담",
           "한눈에 보는 최신 매장 정보",
           "어떤 자리로 오시나요?",
-          "11:00~22:00 · 15:30~16:30 브레이크타임",
-          "11:00~22:00 · 브레이크타임 없음",
+          "화~금 16:00~24:00",
+          "토·일·공휴일 11:30~24:00",
+          "브레이크타임 없음",
         ]) assert.ok(text.includes(fact), `home preserves approved copy: ${fact}`);
       }
       if (route === "/menu") {
@@ -326,7 +332,7 @@ test("fresh sitemap routes have rendered public HTML with no forbidden developer
         }
         const expectedFaqItems = route === "/stories/cheongju-group-dining"
           ? GROUP_STORY_FAQ_ITEMS
-          : GROUP_FAQ_ITEMS;
+          : [...FAQ_ITEMS, ...GROUP_FAQ_ITEMS];
         for (const item of expectedFaqItems) {
           assert.ok(text.includes(item.question));
           assert.ok(text.includes(item.answer));
