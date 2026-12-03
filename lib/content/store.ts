@@ -96,13 +96,10 @@ export const MENU_ITEMS: readonly MenuItem[] = [
 
 export const REVIEW_SNAPSHOT: ReviewSnapshot = {
   rating: 4.94,
-  ratingCount: 425,
-  participants: 389,
-  visitorReviewCount: 446,
-  blogReviewCount: 213,
-  totalDisplayedReviewCount: 666,
-  checkedAt: "2026-11-07",
-  sourceLabel: "네이버 플레이스 공개 리뷰 화면",
+  visitorReviewCount: 476,
+  blogReviewCount: 251,
+  checkedAt: "2026-12-02",
+  sourceLabel: "네이버 플레이스 공개 화면",
   sourceUrl: STORE.reviewUrl,
 };
 
@@ -232,7 +229,7 @@ export const REVIEW_FAQ_ITEMS: readonly FaqItem[] = [
   {
     question: "어믜뜰 후기에서 가장 많이 언급되는 장점은 무엇인가요?",
     answer:
-      "2026년 11월 7일 확인한 네이버 방문자 반응에서는 음식의 맛과 고기 품질이 가장 많이 언급됐고, 친절한 응대와 넉넉한 양, 넓은 매장도 반복적으로 언급됐습니다.",
+      "네이버 플레이스 공개 방문자 후기에서는 음식의 맛과 고기 품질, 친절한 응대, 넉넉한 양과 넓은 매장이 반복해서 언급됐습니다.",
   },
   {
     question: "가족외식이나 회식에 적합한가요?",
@@ -301,25 +298,25 @@ export const GROUP_BOOKING_STEPS = [
 
 export const REVIEW_ITEMS: readonly ReviewItem[] = [
   {
-    title: "부드러운 등갈비와 만족스러운 맛",
-    summary: "최근 확인한 방문자 후기와 반응 집계에서 음식의 맛과 고기 품질이 반복적으로 언급됩니다.",
+    title: "음식의 맛과 고기 품질",
+    summary: "확인한 방문자 후기에서 등갈비찜의 맛과 고기 품질이 자주 언급됐어요.",
     sourceLabel: "네이버 방문자 반응 요약",
-    sourceUrl: STORE.reviewUrl,
-    checkedAt: "2026-11-07",
+    sourceUrl: REVIEW_SNAPSHOT.sourceUrl,
+    checkedAt: REVIEW_SNAPSHOT.checkedAt,
   },
   {
-    title: "샤브식 등갈비와 다양한 셀프바",
-    summary: "채소와 사리를 취향대로 더해 끓이고 메밀전, 임궁밥, 수제우유빙수까지 이어지는 식사 경험이 언급됩니다.",
+    title: "친절한 응대",
+    summary: "직원의 친절한 안내와 응대가 인상적이었다는 반응이 있었어요.",
     sourceLabel: "네이버 방문자 반응 요약",
-    sourceUrl: STORE.reviewUrl,
-    checkedAt: "2026-11-07",
+    sourceUrl: REVIEW_SNAPSHOT.sourceUrl,
+    checkedAt: REVIEW_SNAPSHOT.checkedAt,
   },
   {
-    title: "가족외식과 회식에 편한 공간",
-    summary: "넓고 깔끔한 공간, 단체 이용과 가족 방문, 친절한 응대가 반복적으로 언급됩니다.",
+    title: "넉넉한 양과 넓은 매장",
+    summary: "음식 양이 넉넉하고 매장이 넓어 함께 식사하기 좋았다는 반응이 있었어요.",
     sourceLabel: "네이버 방문자 반응 요약",
-    sourceUrl: STORE.reviewUrl,
-    checkedAt: "2026-11-07",
+    sourceUrl: REVIEW_SNAPSHOT.sourceUrl,
+    checkedAt: REVIEW_SNAPSHOT.checkedAt,
   },
 ];
 

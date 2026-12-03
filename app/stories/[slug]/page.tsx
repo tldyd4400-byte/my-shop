@@ -15,7 +15,7 @@ import { StoryCard } from "@/components/site/story-card";
 import { StoryReadTracker } from "@/components/site/story-read-tracker";
 import { LOCATION_MAP } from "@/lib/content/location-map";
 import { getStory, STORIES } from "@/lib/content/stories";
-import { FAQ_ITEMS, GALBIJJIM_FAQ_ITEMS, GROUP_STORY_FAQ_ITEMS, GROUP_BOOKING_STEPS, MENU_ITEMS, STORE } from "@/lib/content/store";
+import { FAQ_ITEMS, GALBIJJIM_FAQ_ITEMS, GROUP_STORY_FAQ_ITEMS, GROUP_BOOKING_STEPS, GROUP_PARKING_FACTS, MENU_ITEMS, STORE } from "@/lib/content/store";
 import { createPageMetadata } from "@/lib/seo/metadata";
 import { articleSchema, breadcrumbSchema, faqSchema } from "@/lib/seo/schema";
 
@@ -91,11 +91,12 @@ export default async function StoryPage({ params }: StoryPageProps) {
 
       <HeroMedia
         eyebrow={isGroupStory ? "GROUP DINING · 청주 모임·회식" : `${story.category} · ${story.readingTime} 읽기`}
-        title={isGroupStory ? "청주 모임·회식, 2명부터 한 팀 최대 52명까지" : story.title}
+        title={isGroupStory ? `청주 모임·회식, 한 팀 최대 ${STORE.maxGroupSize}명` : story.title}
         description={isGroupStory ? (
           <>
-            12테이블 · 총 52석 · 최대 인원 이용 시 통대관 협의<br />
-            날짜·시간·인원을 알려주시면 모임에 맞춰 안내해 드립니다.
+            통대관 사전 협의 · {GROUP_PARKING_FACTS.location}<br />
+            {STORE.privateHireMinimum}<br />
+            전화 전: {STORE.groupConsultation.join(" · ")}
           </>
         ) : story.description}
         image={story.image}

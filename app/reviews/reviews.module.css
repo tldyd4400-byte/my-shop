@@ -21,31 +21,6 @@
   color: var(--muted);
 }
 
-.ratingSnapshot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 24px;
-  margin-top: 24px;
-  padding: 24px;
-  background: #fffdf8;
-  border: 1px solid #d8cbb8;
-  border-radius: 6px;
-}
-
-.ratingSnapshot strong {
-  font-size: 32px;
-  color: #a52a24;
-}
-
-.ratingSnapshot a {
-  min-height: 48px;
-  display: inline-flex;
-  align-items: center;
-  font-weight: 700;
-  text-decoration: underline;
-}
-
 .reviewGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -102,12 +77,6 @@
   background: var(--hanji);
 }
 
-.snapshotNote {
-  margin: 12px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-}
-
 .answerSection {
   background: var(--hanji);
 }
@@ -134,11 +103,6 @@
 @media (max-width: 767px) {
   .relatedLinks {
     grid-template-columns: 1fr;
-  }
-
-  .ratingSnapshot {
-    align-items: flex-start;
-    flex-direction: column;
   }
 
   .evidenceHeader {

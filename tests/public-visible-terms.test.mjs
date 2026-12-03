@@ -285,6 +285,16 @@ test("fresh sitemap routes have rendered public HTML with no forbidden developer
         }
       }
       const expectedMapCount = ({ "/": 1, "/location": 3, "/faq": 1, "/store": 1, "/reviews": 1, "/stories/cheongju-group-dining": 1 })[route] ?? 0;
+      if (route === "/" || route === "/reviews") {
+        const snapshots = [...html.matchAll(/<aside\b[^>]*aria-label="네이버 플레이스 후기 확인 수치"[^>]*>([\s\S]*?)<\/aside>/gu)];
+        assert.equal(snapshots.length, 1, `${route} must have exactly one shared review snapshot`);
+        const snapshotText = visibleText(snapshots[0][1]);
+        for (const fact of ["네이버 평점 4.94 / 5", "방문자 리뷰 476건", "블로그 리뷰 251건", "네이버 플레이스 공개 화면 · 2026.12.02 확인", "실시간 집계가 아닙니다"]) {
+          assert.ok(snapshotText.includes(fact), `${route} displays ${fact}`);
+        }
+        assert.doesNotMatch(text, /상단 전체 표시|425개 평점|389명 참여|727건/u);
+        assert.doesNotMatch(html, /"@type":"AggregateRating"|"aggregateRating":/u);
+      }
       const mapImages = [...html.matchAll(/<img\b(?=[^>]*openstreetmap-location-pin\.png)[^>]*>/gu)];
       assert.equal(mapImages.length, expectedMapCount, `${route} static map instances`);
       assert.equal((html.match(/<a\b[^>]*href="https:\/\/www\.openstreetmap\.org\/copyright"[^>]*>© OpenStreetMap contributors<\/a>/gu) ?? []).length, expectedMapCount, `${route} linked map credits`);
@@ -305,7 +315,8 @@ test("fresh sitemap routes have rendered public HTML with no forbidden developer
         assert.deepEqual(faq?.mainEntity.map((entry) => ({ question: entry.name, answer: entry.acceptedAnswer.text })), answers);
         for (const fact of [
           "매운·간장 등갈비찜 세트 1인 19,900원 · 2인 이상 · 최대 52명 단체 이용과 통대관 상담 · 무료 주차",
-          "52명 모임 상담",
+          "단체·통대관 문의",
+          "청주 봉명동 모임 안내",
           "한눈에 보는 최신 매장 정보",
           "어떤 자리로 오시나요?",
           "화~금 16:00~24:00",
@@ -342,10 +353,15 @@ test("fresh sitemap routes have rendered public HTML with no forbidden developer
       if (route === "/stories/cheongju-group-dining") {
         const heroContent = html.match(/<div class="shell hero-content">([\s\S]*?)<div class="hero-actions">/u)?.[1];
         assert.ok(heroContent, "group story needs rendered hero content");
-        assert.match(
-          heroContent,
-          /<p>12테이블 · 총 52석 · 최대 인원 이용 시 통대관 협의<br\/>날짜·시간·인원을 알려주시면 모임에 맞춰 안내해 드립니다\.<\/p>/u,
-          "group story hero guidance must preserve the approved line break",
+        const description = heroContent.match(/<p>([\s\S]*?)<\/p>/u)?.[1] ?? "";
+        assert.deepEqual(
+          description.split(/<br\s*\/?>/iu).map(visibleText),
+          [
+            "통대관 사전 협의 · 건물 뒤 무료 지상주차장",
+            STORE.privateHireMinimum,
+            `전화 전: ${STORE.groupConsultation.join(" · ")}`,
+          ],
+          "group story hero must state parking, lack of minimums, and call checklist",
         );
         assert.ok(html.includes(`href="${STORE.phoneHref}"`));
         assert.ok(text.includes("한 팀 최대 52명"));
@@ -353,15 +369,15 @@ test("fresh sitemap routes have rendered public HTML with no forbidden developer
         assert.ok(text.includes("사전 협의"));
         assert.ok(text.includes("콜키지 무료"));
         assert.ok(text.includes("주류 주문은 필수가 아닙니다"));
-        assert.ok(text.includes("일반 식사 네이버 예약"));
+        assert.ok(text.includes("일반 식사: 네이버 예약"));
         assert.ok(text.includes("설·추석 당일"));
         assert.ok(text.includes("2026-10-25 수정"));
         for (const fact of [
-          "청주 모임·회식, 2명부터 한 팀 최대 52명까지",
-          "12테이블 · 총 52석 · 최대 인원 이용 시 통대관 협의",
-          "날짜·시간·인원을 알려주시면 모임에 맞춰 안내해 드립니다.",
-          "단체·통대관 전화 상담",
-          "일반 식사 네이버 예약",
+          "청주 모임·회식, 한 팀 최대 52명",
+          "정해진 최소 인원이나 최소 금액 없음",
+          "전화 전: 희망 날짜 · 희망 시간 · 예상 인원",
+          "전화로 단체·통대관 상담",
+          "일반 식사: 네이버 예약",
           "전화 전에 세 가지만 준비하세요",
           "청주에서 50명 안팎의 회식이 가능한가요?",
           "단체 예약은 어떻게 하나요?",
@@ -373,6 +389,7 @@ test("fresh sitemap routes have rendered public HTML with no forbidden developer
         }
         const heroActions = html.match(/<div class="hero-actions">([\s\S]*?)<\/div>/u)?.[1];
         assert.ok(heroActions, "group story needs visible hero actions");
+        assert.equal((html.match(/id="group-consultation"/gu) ?? []).length, 1);
         assert.ok(heroActions.includes(`href="${STORE.phoneHref}"`));
         assert.ok(heroActions.includes(`href="${STORE.bookingUrl.replaceAll("&", "&amp;")}"`));
         const groupMenu = html.match(/<div class="menu-grid group-menu-grid">([\s\S]*?)<\/div>/u)?.[1];

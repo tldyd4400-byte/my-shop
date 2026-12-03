@@ -30,6 +30,7 @@
 }
 
 .group-v5-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:min(760px,100%); }
+#group-consultation { scroll-margin-top:96px; }
 .button.group-v5-action { min-height:88px; flex-direction:column; gap:4px; text-align:center; }
 .group-v5-action small { font-size:15px; font-weight:600; }
 .group-v5-proof-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; }
@@ -278,6 +279,45 @@ a {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
+}
+
+.home-group-summary {
+  padding-block: clamp(16px, 4vw, 28px);
+}
+
+.home-group-summary-card {
+  min-width: 0;
+  padding: clamp(16px, 4vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--hanji);
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+
+.home-group-summary-card h2 {
+  margin: 0;
+  font-size: clamp(22px, 4vw, 28px);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.home-group-summary-card p {
+  margin-block: 8px;
+}
+
+.home-group-summary-card .button {
+  min-height: 48px;
+  padding-inline: 0;
+  color: var(--red);
+}
+
+.review-preview-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  margin: 16px 0 0;
+  padding-inline-start: 20px;
 }
 
 .latest-store-facts {

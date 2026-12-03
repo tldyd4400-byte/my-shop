@@ -75,11 +75,8 @@ export type MenuItem = {
 
 export type ReviewSnapshot = {
   rating: number;
-  ratingCount: number;
-  participants: number;
   visitorReviewCount: number;
   blogReviewCount: number;
-  totalDisplayedReviewCount: number;
   checkedAt: string;
   sourceLabel: string;
   sourceUrl: string;

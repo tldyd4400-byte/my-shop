@@ -4,6 +4,7 @@ import { createRequire } from "node:module";
 import test from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
+import * as groupDining from "../lib/content/group-dining.ts";
 import * as storeContent from "../lib/content/store.ts";
 import * as openingHours from "../lib/content/opening-hours.ts";
 import * as metadata from "../lib/seo/metadata.ts";
@@ -17,7 +18,7 @@ const read = (path) =>
 const readBinary = (path) =>
   readFileSync(new URL(`../${path}`, import.meta.url));
 
-test("home V6 exposes approved media, trust, and conversion sections", () => {
+test("home V7 exposes approved media, trust, and conversion sections", () => {
   const page = read("app/page.tsx");
 
   for (const component of [
@@ -42,16 +43,14 @@ test("home V6 exposes approved media, trust, and conversion sections", () => {
   );
   assert.match(page, /청주갈비찜·회식·가족외식/);
 
-  const resolvedCopy = page.replaceAll("{STORE.maxGroupSize}", String(STORE.maxGroupSize));
   for (const phrase of [
     "회식도 가족외식도",
     "함께 끓여 더 즐거운 한 상",
-    "52명 모임 상담",
+    "단체·통대관 문의",
     "전체 메뉴 보기",
-  ]) assert.match(resolvedCopy, new RegExp(phrase));
+  ]) assert.match(page, new RegExp(phrase));
   assert.match(page, /placement="home_group"/);
   assert.match(page, /STORE\.bookingUrl/);
-  assert.match(page, /STORE\.phoneHref/);
 });
 
 test("home metadata and review section support the priority search intents", () => {
@@ -60,15 +59,18 @@ test("home metadata and review section support the priority search intents", () 
   assert.match(page, /청주갈비찜/);
   assert.match(page, /청주 회식과 가족외식/);
   const reviewSection = page.match(/<section className="review-preview[\s\S]*?<\/section>/)?.[0] ?? "";
-  assert.match(reviewSection, /<h2>손님이 먼저 알아본 어믜뜰<\/h2>\s*<Link className="button button-tertiary" href="\/reviews">\s*최신 후기 전체 보기\s*<\/Link>/);
+  assert.match(reviewSection, /<h2>손님이 남긴 어믜뜰 후기<\/h2>\s*<ReviewSnapshot \/>/);
+  assert.equal((page.match(/<ReviewSnapshot \/>/g) ?? []).length, 1);
+  assert.match(reviewSection, /<Link[\s\S]*?href="\/reviews"[\s\S]*?후기 모아보기/);
   assert.match(page, /await loadPublicOnlineReviews\(3\)/);
 });
 
-test("home V6 keeps the approved section order", () => {
+test("home V7 keeps the approved section order", () => {
   const page = read("app/page.tsx");
 
   const sections = [
     "<HeroMedia",
+    "<HomeGroupSummary",
     "<LatestStoreFacts",
     "<VisitIntentGrid",
     'className="brand-story',
@@ -76,7 +78,7 @@ test("home V6 keeps the approved section order", () => {
     'className="menu-preview',
     "<GroupDiningPanel",
     "<ReservationCta",
-    'className="review-preview',
+    'className="review-preview section-pad',
     'className="faq-section',
     "<VisitFacts",
     "<LocationPanel",
@@ -88,9 +90,9 @@ test("home V6 keeps the approved section order", () => {
 
   const visualBlocks =
     page.match(
-      /<(?:HeroMedia|LatestStoreFacts|VisitIntentGrid|ExperienceSteps|GroupDiningPanel|ReservationCta|VisitFacts|LocationPanel)\b|<section\b/g,
+      /<(?:HeroMedia|HomeGroupSummary|LatestStoreFacts|VisitIntentGrid|ExperienceSteps|GroupDiningPanel|ReservationCta|VisitFacts|LocationPanel)\b|<section\b/g,
     ) ?? [];
-  assert.equal(visualBlocks.length, 12);
+  assert.equal(visualBlocks.length, 13);
   for (const section of sections) {
     assert.equal(page.split(section).length - 1, 1, section);
   }
@@ -117,20 +119,11 @@ test("home V6 uses central content and matches visible FAQ items to JSON-LD", ()
   );
 });
 
-test("home V6 uses Next Link for reviews and leaves shared chrome to the root", () => {
+test("home V7 uses Next Link for review details and leaves shared chrome to the root", () => {
   const page = read("app/page.tsx");
 
   assert.match(page, /import Link from "next\/link"/);
   assert.match(page, /<Link[\s\S]*?href="\/reviews"/);
-  const reviewLinks = (page.match(/<a[\s\S]*?<\/a>/g) ?? []).filter((link) =>
-    link.includes("review.sourceUrl"),
-  );
-  assert.equal(reviewLinks.length, 1);
-  for (const link of reviewLinks) {
-    assert.match(link, /href=\{review\.sourceUrl\}/);
-    assert.match(link, /target="_blank"/);
-    assert.match(link, /rel="noreferrer"/);
-  }
   assert.doesNotMatch(page, /SiteHeader|SiteFooter|MobileActionBar/);
 });
 
@@ -160,23 +153,38 @@ test("home V6 preserves the 390px stack and 48px interactive targets", () => {
   assert.match(styles, /@media \(max-width: 360px\)/);
 });
 
-test("home V6 prioritizes tracked reservation and group inquiry before menu browsing", () => {
+test("home V7 leads with the tracked group guide without counting a phone inquiry", () => {
   const page = read("app/page.tsx");
   const hero = page.match(/<HeroMedia[\s\S]*?<\/HeroMedia>/)?.[0] ?? "";
   const actions = hero.match(/<(?:AnalyticsLink|Link)\b[\s\S]*?<\/(?:AnalyticsLink|Link)>/g) ?? [];
   assert.equal(actions.length, 3);
-  assert.match(actions[0], /href=\{STORE\.bookingUrl\}/);
-  assert.match(actions[0], /eventName="naver_reservation_click"/);
-  assert.match(actions[0], /target="_blank"[\s\S]*?rel="noreferrer"/);
-  assert.match(actions[1], /href=\{STORE\.phoneHref\}/);
-  assert.match(actions[1], /eventName="group_inquiry_click"/);
-  for (const action of actions.slice(0, 2)) assert.match(action, /placement="home_hero"/);
+  assert.match(actions[0], /className="button button-primary"/);
+  assert.match(actions[0], /href=\{GROUP_CONSULTATION_HREF\}/);
+  assert.match(actions[0], /eventName="visit_intent_click"/);
+  assert.match(actions[0], /placement="home_hero_group"/);
+  assert.match(actions[1], /className="button button-secondary"/);
+  assert.match(actions[1], /href=\{STORE\.bookingUrl\}/);
+  assert.match(actions[1], /eventName="naver_reservation_click"/);
+  assert.match(actions[1], /target="_blank"[\s\S]*?rel="noreferrer"/);
+  assert.match(actions[1], /placement="home_hero"/);
+  assert.doesNotMatch(hero, /group_inquiry_click|STORE\.phoneHref/);
   assert.match(actions[2], /className="button button-tertiary"/);
   assert.match(actions[2], /href="\/menu"/);
   assert.match(actions[2], /eventName="visit_intent_click"/);
   assert.match(actions[2], /placement="home_hero_menu"/);
 });
 
+test("home V7 group summary uses central facts and links to the full guide", () => {
+  assert.ok(existsSync(new URL("../components/site/home-group-summary.tsx", import.meta.url)),
+    "the home group summary is not implemented");
+  const summary = read("components/site/home-group-summary.tsx");
+  assert.match(summary, /한 팀 최대 \{STORE\.maxGroupSize\}명/);
+  assert.match(summary, /통대관 사전 협의/);
+  assert.match(summary, /GROUP_PARKING_FACTS\.location/);
+  assert.match(summary, /STORE\.groupConsultation\.join/);
+  assert.match(summary, /href=\{GROUP_DINING_PATH\}[\s\S]*?eventName="visit_intent_click"/);
+  assert.match(read("app/globals.css"), /\.home-group-summary-card h2\s*\{[^}]*font-size:\s*clamp\(22px,[^}]*font-weight:\s*700/);
+});
 function luminanceForRule(styles, selector, property) {
   const declarations = styles.split(`${selector} {`)[1]?.split("}")[0] ?? "";
   const token = declarations.match(new RegExp(`(?:^|\\s)${property}:\\s*var\\((--[\\w-]+)\\)`))?.[1];
@@ -243,10 +251,10 @@ test("home V6 group panel includes private hire, corkage, and both tracked conta
   assert.match(panel, /eventName="group_inquiry_click" placement=\{placement\}/);
 });
 
-test("home V6 preserves approved online-review loading and static fallback", () => {
+test("home V7 keeps the verified summaries independently of approved blog cards", () => {
   const page = read("app/page.tsx");
   assert.match(page, /await loadPublicOnlineReviews\(3\)/);
-  assert.match(page, /onlineReviews\.length > 0 \? \([\s\S]*?<OnlineReviewCards reviews=\{onlineReviews\} \/>[\s\S]*?\) : \([\s\S]*?REVIEW_ITEMS\.map/);
+  assert.match(page, /REVIEW_ITEMS\.map\([\s\S]*?onlineReviews\.length > 0 \?[\s\S]*?<OnlineReviewCards reviews=\{onlineReviews\} \/>[\s\S]*?\) : null/);
 });
 
 test("layout uses central Korean metadata and document language", () => {
@@ -352,6 +360,7 @@ function evaluateHomePage(content = storeContent) {
   const heroPath = "components/site/hero-media.tsx";
   const heroModule = evaluateTypeScript(heroPath, read(heroPath));
   const imports = {
+    "@/lib/content/group-dining": groupDining,
     "@/lib/content/store": content,
     "@/lib/seo/metadata": metadata,
     "@/lib/seo/schema": schema,

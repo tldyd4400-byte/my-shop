@@ -174,7 +174,12 @@ test("group story limits menu cards to sets and keeps tracked booking and phone 
   assert.match(detail, /import \{ GroupDiningActions \}/);
   assert.match(detail, /import \{ GroupBookingGuide \}/);
   assert.match(detail, /GROUP_STORY_FAQ_ITEMS/);
-  assert.match(detail, /title=\{isGroupStory \? "청주 모임·회식, 2명부터 한 팀 최대 52명까지"/);
+  assert.match(detail, /한 팀 최대 \$\{STORE\.maxGroupSize\}명/);
+  assert.match(detail, /STORE\.privateHireMinimum/);
+  assert.match(detail, /GROUP_PARKING_FACTS\.location/);
+  assert.match(detail, /STORE\.groupConsultation\.join\(" · "\)/);
+  const actions = read("components/site/group-dining-actions.tsx");
+  assert.match(actions, /id=\{placement === "group_story_hero" \? GROUP_CONSULTATION_ID : undefined\}/);
   assert.match(detail, /<GroupDiningActions placement="group_story_hero" \/>/);
   assert.match(detail, /<GroupBookingGuide \/>/);
   assert.match(detail, /<GroupDiningActions placement="group_story_bottom" \/>/);
@@ -265,12 +270,8 @@ test("reviews route shows current evidence, direct answers, and contextual links
   assert.match(page, /faqSchema\(REVIEW_FAQ_ITEMS\)/);
   assert.match(page, /<FaqList items=\{REVIEW_FAQ_ITEMS\} openAll \/>/);
   assert.equal(page.split("<JsonLd").length - 1, 1);
-  assert.match(page, /REVIEW_SNAPSHOT\.ratingCount/);
-  assert.match(page, /REVIEW_SNAPSHOT\.participants/);
-  assert.match(page, /REVIEW_SNAPSHOT\.visitorReviewCount/);
-  assert.match(page, /REVIEW_SNAPSHOT\.blogReviewCount/);
-  assert.match(page, /REVIEW_SNAPSHOT\.totalDisplayedReviewCount/);
-  assert.match(page, /서로 다른 네이버 분류이므로 합산하지 않습니다/);
+  assert.equal((page.match(/<ReviewSnapshot \/>/g) ?? []).length, 1);
+  assert.doesNotMatch(page, /ratingCount|participants|totalDisplayedReviewCount|ProofStrip/);
   for (const href of [
     "/menu",
     "/stories/cheongju-group-dining",
@@ -303,7 +304,7 @@ test("reviews route shows the verified dated rating snapshot without rating sche
     "REVIEW_SNAPSHOT",
     "STORE",
     "HeroMedia",
-    "ProofStrip",
+    "ReviewSnapshot",
     "ReservationCta",
     "LocationPanel",
     "JsonLd",
@@ -323,17 +324,16 @@ test("reviews route shows the verified dated rating snapshot without rating sche
     /href=\{STORE\.reviewUrl\}[\s\S]*?target="_blank"[\s\S]*?rel="noreferrer"/,
   );
 
-  assert.match(page, /네이버 평점 \$\{REVIEW_SNAPSHOT\.rating\} \/ 5/);
-  assert.match(page, /\$\{REVIEW_SNAPSHOT\.participants\}명 참여/);
-  assert.match(page, /REVIEW_SNAPSHOT\.checkedAt\.replaceAll\("-", "\."\)\} 확인/);
-  assert.match(page, /방문자 리뷰 \$\{REVIEW_SNAPSHOT\.visitorReviewCount\}개 · 블로그 리뷰 \$\{REVIEW_SNAPSHOT\.blogReviewCount\}개/);
-  const snapshot = page.match(/<aside className=\{styles\.ratingSnapshot\}[\s\S]*?<\/aside>/)?.[0] ?? "";
-  assert.match(snapshot, /aria-label="확인일 기준 네이버 리뷰 스냅샷"/);
-  assert.match(snapshot, /<strong>\{REVIEW_SNAPSHOT\.rating\} \/ 5<\/strong>/);
-  assert.match(snapshot, /\{REVIEW_SNAPSHOT\.participants\}명 참여/);
+  assert.match(page, /<ReviewSnapshot \/>[\s\S]*?REVIEW_ITEMS\.map/);
+  const snapshot = read("components/site/review-snapshot.tsx");
+  assert.match(snapshot, /<strong>네이버 평점 \{REVIEW_SNAPSHOT\.rating\} \/ 5<\/strong>/);
+  assert.match(snapshot, /방문자 리뷰 \{REVIEW_SNAPSHOT\.visitorReviewCount\}건/);
+  assert.match(snapshot, /블로그 리뷰 \{REVIEW_SNAPSHOT\.blogReviewCount\}건/);
   assert.match(snapshot, /<time dateTime=\{REVIEW_SNAPSHOT\.checkedAt\}>/);
-  assert.match(snapshot, /href=\{REVIEW_SNAPSHOT\.sourceUrl\}[\s\S]*?target="_blank"[\s\S]*?rel="noreferrer"/);
-  assert.match(snapshot, /네이버에서 최신 정보 보기/);
+  assert.match(snapshot, /REVIEW_SNAPSHOT\.sourceLabel/);
+  assert.match(snapshot, /실시간 집계가 아닙니다/);
+  assert.doesNotMatch(snapshot, /ratingCount|participants|totalDisplayedReviewCount|AggregateRating/);
+  assert.match(page, /네이버에서 후기 원문 보기/);
   assert.doesNotMatch(page, /2026\.07\.19/);
 
   assert.match(page, /REVIEW_ITEMS\.map\(\(review\) =>/);
@@ -345,8 +345,6 @@ test("reviews route shows the verified dated rating snapshot without rating sche
     page,
     /href=\{review\.sourceUrl\}[\s\S]*?target="_blank"[\s\S]*?rel="noreferrer"/,
   );
-  assert.match(page, /전체 실시간 후기 데이터가 아닌/);
-  assert.match(page, /확인일 기준 네이버 플레이스 공개 화면 스냅샷/);
   assert.match(page, /step-2-selfbar\.jpg/);
   assert.equal(page.split("soy-ribs.jpg").length - 1, 3);
   assert.match(page, /<ReservationCta placement="reviews_bottom" \/>/);
@@ -363,10 +361,9 @@ test("reviews route shows the verified dated rating snapshot without rating sche
     /@media \(max-width: 767px\)[\s\S]*?\.reviewGrid\s*\{[\s\S]*?grid-template-columns:\s*1fr/,
   );
   assert.match(styles, /\.sourceLink\s*\{[\s\S]*?min-height:\s*48px/);
-  assert.match(styles, /\.ratingSnapshot\s*\{[^}]*display:\s*flex;[^}]*flex-wrap:\s*wrap/);
-  assert.match(styles, /\.ratingSnapshot strong\s*\{[^}]*font-size:\s*32px/);
-  assert.match(styles, /\.ratingSnapshot a\s*\{[^}]*min-height:\s*48px/);
-  assert.match(styles, /@media \(max-width: 767px\)[\s\S]*?\.ratingSnapshot\s*\{[^}]*align-items:\s*flex-start;[^}]*flex-direction:\s*column/);
+  const snapshotStyles = read("components/site/review-snapshot.module.css");
+  assert.match(snapshotStyles, /\.metrics\s*\{[^}]*display:\s*flex;[^}]*flex-wrap:\s*wrap/);
+  assert.match(snapshotStyles, /@media \(max-width: 767px\)[\s\S]*?\.metrics\s*\{[^}]*flex-direction:\s*column/);
 });
 
 test("central review evidence has three safe, current source records", () => {
@@ -375,7 +372,7 @@ test("central review evidence has three safe, current source records", () => {
   for (const review of REVIEW_ITEMS) {
     assert.equal(review.sourceUrl, STORE.reviewUrl);
     assert.equal(new URL(review.sourceUrl).protocol, "https:");
-    assert.equal(review.checkedAt, "2026-11-07");
+    assert.equal(review.checkedAt, "2026-12-02");
     assert.equal(review.sourceLabel, "네이버 방문자 반응 요약");
     assert.doesNotMatch(
       `${review.title} ${review.summary}`,
@@ -598,8 +595,8 @@ test("V5 group conversion components expose the approved choices and facts", () 
   const actions = read("components/site/group-dining-actions.tsx");
   const guide = read("components/site/group-booking-guide.tsx");
 
-  assert.match(actions, /단체·통대관 전화 상담/);
-  assert.match(actions, /일반 식사 네이버 예약/);
+  assert.match(actions, /전화로 단체·통대관 상담/);
+  assert.match(actions, /일반 식사: 네이버 예약/);
   assert.match(actions, /STORE\.phoneDisplay/);
   assert.match(actions, /STORE\.phoneHref/);
   assert.match(actions, /STORE\.bookingUrl/);
