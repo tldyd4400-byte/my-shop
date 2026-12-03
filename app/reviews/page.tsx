@@ -6,8 +6,8 @@ import { FaqList } from "@/components/site/faq-list";
 import { HeroMedia } from "@/components/site/hero-media";
 import { LocationPanel } from "@/components/site/location-panel";
 import { OnlineReviewCards } from "@/components/site/online-review-cards";
-import { ProofStrip } from "@/components/site/proof-strip";
 import { ReservationCta } from "@/components/site/reservation-cta";
+import { ReviewSnapshot } from "@/components/site/review-snapshot";
 import {
   REVIEW_FAQ_ITEMS,
   REVIEW_ITEMS,
@@ -67,41 +67,15 @@ export default async function ReviewsPage() {
         </a>
       </HeroMedia>
 
-      <ProofStrip
-        items={[
-          `네이버 평점 ${REVIEW_SNAPSHOT.rating} / 5`,
-          `${REVIEW_SNAPSHOT.ratingCount}개 평점 · ${REVIEW_SNAPSHOT.participants}명 참여`,
-          `방문자 리뷰 ${REVIEW_SNAPSHOT.visitorReviewCount}개 · 블로그 리뷰 ${REVIEW_SNAPSHOT.blogReviewCount}개`,
-          `${REVIEW_SNAPSHOT.checkedAt.replaceAll("-", ".")} 확인`,
-        ]}
-      />
-
       <section className={`${styles.reviewsSection} section-pad surface-paper`}>
         <div className="shell">
           <div className={styles.evidenceHeader}>
             <p className="eyebrow">NAVER VISITOR REVIEWS</p>
-            <h2>손님이 먼저 알아본 어믜뜰</h2>
+            <h2>손님들이 어믜뜰에서 좋았던 점</h2>
             <p>
-              아래 평점은 전체 실시간 후기 데이터가 아닌 확인일 기준 네이버 플레이스 공개 화면 스냅샷입니다.
-              후기 카드는 네이버 방문자 후기 일부에서 반복된 반응을 요약했습니다.
+              네이버 방문자 후기 일부에서 반복된 반응을 요약했습니다.
             </p>
-            <aside className={styles.ratingSnapshot} aria-label="확인일 기준 네이버 리뷰 스냅샷">
-              <strong>{REVIEW_SNAPSHOT.rating} / 5</strong>
-              <span>{REVIEW_SNAPSHOT.ratingCount}개 평점</span>
-              <span>{REVIEW_SNAPSHOT.participants}명 참여</span>
-              <span>방문자 리뷰 {REVIEW_SNAPSHOT.visitorReviewCount}개</span>
-              <span>블로그 리뷰 {REVIEW_SNAPSHOT.blogReviewCount}개</span>
-              <span>상단 전체 표시 {REVIEW_SNAPSHOT.totalDisplayedReviewCount}개</span>
-              <time dateTime={REVIEW_SNAPSHOT.checkedAt}>
-                {REVIEW_SNAPSHOT.checkedAt.replaceAll("-", ".")} 확인
-              </time>
-              <a href={REVIEW_SNAPSHOT.sourceUrl} target="_blank" rel="noreferrer">
-                네이버에서 최신 정보 보기
-              </a>
-            </aside>
-            <p className={styles.snapshotNote}>
-              방문자·블로그·상단 전체 표시는 서로 다른 네이버 분류이므로 합산하지 않습니다.
-            </p>
+            <ReviewSnapshot />
           </div>
 
           <div className={styles.reviewGrid}>

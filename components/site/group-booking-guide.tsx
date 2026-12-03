@@ -1,9 +1,9 @@
-import { STORE } from "@/lib/content/store";
+import { GROUP_PARKING_FACTS, STORE } from "@/lib/content/store";
 
 const proofs = [
   { label: "CAPACITY", title: `한 팀 최대 ${STORE.maxGroupSize}명`, detail: STORE.seats },
   { label: "PRIVATE HIRE", title: "통대관 사전 협의", detail: `${STORE.privateHire} · ${STORE.privateHireMinimum}` },
-  { label: "PARKING", title: "건물 뒤 무료주차", detail: STORE.groupParking },
+  { label: "PARKING", title: GROUP_PARKING_FACTS.location, detail: STORE.groupParking },
   { label: "MENU", title: "매운맛 · 간장맛", detail: "여러 취향을 함께 고려" },
 ] as const;
 

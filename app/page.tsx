@@ -7,13 +7,16 @@ import { ExperienceSteps } from "@/components/site/experience-steps";
 import { FaqList } from "@/components/site/faq-list";
 import { HeroMedia } from "@/components/site/hero-media";
 import { GroupDiningPanel } from "@/components/site/group-dining-panel";
+import { HomeGroupSummary } from "@/components/site/home-group-summary";
 import { LatestStoreFacts } from "@/components/site/latest-store-facts";
 import { LocationPanel } from "@/components/site/location-panel";
 import { MenuCategoryGrid } from "@/components/site/menu-category-grid";
 import { OnlineReviewCards } from "@/components/site/online-review-cards";
 import { ReservationCta } from "@/components/site/reservation-cta";
+import { ReviewSnapshot } from "@/components/site/review-snapshot";
 import { VisitFacts } from "@/components/site/visit-facts";
 import { VisitIntentGrid } from "@/components/site/visit-intent-grid";
+import { GROUP_CONSULTATION_HREF } from "@/lib/content/group-dining";
 import {
   getSignatureSetTerms,
   GROUP_PARKING_FACTS,
@@ -79,21 +82,21 @@ export default async function HomePage() {
       >
         <AnalyticsLink
           className="button button-primary"
+          href={GROUP_CONSULTATION_HREF}
+          eventName="visit_intent_click"
+          placement="home_hero_group"
+        >
+          단체·통대관 문의
+        </AnalyticsLink>
+        <AnalyticsLink
+          className="button button-secondary"
           href={STORE.bookingUrl}
           target="_blank"
           rel="noreferrer"
           eventName="naver_reservation_click"
           placement="home_hero"
         >
-          네이버 예약하기
-        </AnalyticsLink>
-        <AnalyticsLink
-          className="button button-secondary"
-          href={STORE.phoneHref}
-          eventName="group_inquiry_click"
-          placement="home_hero"
-        >
-          {STORE.maxGroupSize}명 모임 상담
+          네이버 예약
         </AnalyticsLink>
         <AnalyticsLink
           className="button button-tertiary"
@@ -105,6 +108,7 @@ export default async function HomePage() {
         </AnalyticsLink>
       </HeroMedia>
 
+      <HomeGroupSummary />
       <LatestStoreFacts />
       <VisitIntentGrid />
 
@@ -144,30 +148,17 @@ export default async function HomePage() {
 
       <section className="review-preview section-pad surface-paper">
         <div className="shell">
-          <h2>손님이 먼저 알아본 어믜뜰</h2>
+          <h2>손님이 남긴 어믜뜰 후기</h2>
+          <ReviewSnapshot />
+          <ul className="review-preview-topics" aria-label="네이버 방문자 반응 요약">
+            {REVIEW_ITEMS.map((review) => <li key={review.title}>{review.title}</li>)}
+          </ul>
           <Link className="button button-tertiary" href="/reviews">
-            최신 후기 전체 보기
+            후기 모아보기 <span aria-hidden="true">→</span>
           </Link>
           {onlineReviews.length > 0 ? (
             <OnlineReviewCards reviews={onlineReviews} />
-          ) : (
-            <div className="review-grid">
-              {REVIEW_ITEMS.map((review) => (
-                <article key={review.title}>
-                  <h3>{review.title}</h3>
-                  <p>{review.summary}</p>
-                  <p className="review-source">{review.sourceLabel}</p>
-                  <a
-                    href={review.sourceUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    원문 보기
-                  </a>
-                </article>
-              ))}
-            </div>
-          )}
+          ) : null}
         </div>
       </section>
 

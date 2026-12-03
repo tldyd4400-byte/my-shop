@@ -73,7 +73,7 @@ test("public review cards show source, date, unchanged content, and safe origina
   assert.doesNotMatch(source, /평점|별점|rating|AggregateRating|reviewCount/u);
 });
 
-test("home loads three approved reviews and keeps the static evidence fallback", () => {
+test("home loads three approved reviews and keeps the static evidence outside the condition", () => {
   const source = read("app/page.tsx");
 
   assert.match(source, /export const revalidate\s*=\s*3600/u);
@@ -85,7 +85,7 @@ test("home loads three approved reviews and keeps the static evidence fallback",
 
   const onlineIndex = source.indexOf("onlineReviews.length > 0");
   const fallbackIndex = source.indexOf("REVIEW_ITEMS.map((review) =>");
-  assert.ok(onlineIndex >= 0 && fallbackIndex > onlineIndex);
+  assert.ok(fallbackIndex >= 0 && onlineIndex > fallbackIndex);
 });
 
 test("reviews page keeps visitor evidence and adds up to six approved online reviews", () => {

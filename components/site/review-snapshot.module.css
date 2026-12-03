@@ -1,0 +1,34 @@
+.snapshot {
+  min-width: 0;
+  padding: clamp(16px, 4vw, 24px);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--hanji);
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+
+.snapshot p {
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+
+.metrics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 20px;
+}
+
+.metrics strong {
+  color: var(--red);
+  font-size: 21px;
+}
+
+@media (max-width: 767px) {
+  .metrics {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+}

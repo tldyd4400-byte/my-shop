@@ -357,20 +357,12 @@ test("review snapshot records the verified public Naver counts without deriving 
   assert.equal(STORE.reviewUrl, "https://pcmap.place.naver.com/restaurant/2021816208/review/visitor");
   assert.deepEqual(REVIEW_SNAPSHOT, {
     rating: 4.94,
-    ratingCount: 425,
-    participants: 389,
-    visitorReviewCount: 446,
-    blogReviewCount: 213,
-    totalDisplayedReviewCount: 666,
-    checkedAt: "2026-11-07",
-    sourceLabel: "네이버 플레이스 공개 리뷰 화면",
+    visitorReviewCount: 476,
+    blogReviewCount: 251,
+    checkedAt: "2026-12-02",
+    sourceLabel: "네이버 플레이스 공개 화면",
     sourceUrl: STORE.reviewUrl,
   });
-  assert.notEqual(
-    REVIEW_SNAPSHOT.totalDisplayedReviewCount,
-    REVIEW_SNAPSHOT.visitorReviewCount + REVIEW_SNAPSHOT.blogReviewCount,
-    "independent Naver categories must not be derived by addition",
-  );
 });
 
 test("central review summaries are current, sourced, and safe", () => {
@@ -378,23 +370,23 @@ test("central review summaries are current, sourced, and safe", () => {
     REVIEW_ITEMS.map(({ title, summary }) => ({ title, summary })),
     [
       {
-        title: "부드러운 등갈비와 만족스러운 맛",
-        summary: "최근 확인한 방문자 후기와 반응 집계에서 음식의 맛과 고기 품질이 반복적으로 언급됩니다.",
+        title: "음식의 맛과 고기 품질",
+        summary: "확인한 방문자 후기에서 등갈비찜의 맛과 고기 품질이 자주 언급됐어요.",
       },
       {
-        title: "샤브식 등갈비와 다양한 셀프바",
-        summary: "채소와 사리를 취향대로 더해 끓이고 메밀전, 임궁밥, 수제우유빙수까지 이어지는 식사 경험이 언급됩니다.",
+        title: "친절한 응대",
+        summary: "직원의 친절한 안내와 응대가 인상적이었다는 반응이 있었어요.",
       },
       {
-        title: "가족외식과 회식에 편한 공간",
-        summary: "넓고 깔끔한 공간, 단체 이용과 가족 방문, 친절한 응대가 반복적으로 언급됩니다.",
+        title: "넉넉한 양과 넓은 매장",
+        summary: "음식 양이 넉넉하고 매장이 넓어 함께 식사하기 좋았다는 반응이 있었어요.",
       },
     ],
   );
 
   for (const review of REVIEW_ITEMS) {
     assert.equal(review.sourceUrl, STORE.reviewUrl);
-    assert.equal(review.checkedAt, "2026-11-07");
+    assert.equal(review.checkedAt, REVIEW_SNAPSHOT.checkedAt);
     assert.equal(review.sourceLabel, "네이버 방문자 반응 요약");
     assert.doesNotMatch(`${review.title} ${review.summary}`, /[“”]|1위|최고|무조건/);
   }
@@ -405,7 +397,7 @@ test("review FAQ answers visit-intent questions from central verified facts", ()
     {
       question: "어믜뜰 후기에서 가장 많이 언급되는 장점은 무엇인가요?",
       answer:
-        "2026년 11월 7일 확인한 네이버 방문자 반응에서는 음식의 맛과 고기 품질이 가장 많이 언급됐고, 친절한 응대와 넉넉한 양, 넓은 매장도 반복적으로 언급됐습니다.",
+        "네이버 플레이스 공개 방문자 후기에서는 음식의 맛과 고기 품질, 친절한 응대, 넉넉한 양과 넓은 매장이 반복해서 언급됐습니다.",
     },
     {
       question: "가족외식이나 회식에 적합한가요?",
@@ -422,7 +414,7 @@ test("review FAQ answers visit-intent questions from central verified facts", ()
   ]);
 });
 
-test("central content exports approved FAQ, review, and dining data", () => {
+test("central content exports approved FAQ and dining data", () => {
   assert.deepEqual(FAQ_ITEMS, [
     { question: "월요일에도 영업하나요?", answer: "매주 월요일은 정기휴무입니다. 공휴일이 월요일인 경우에도 정기휴무입니다." },
     { question: "브레이크 타임이 있나요?", answer: "브레이크타임은 없습니다." },
@@ -436,14 +428,6 @@ test("central content exports approved FAQ, review, and dining data", () => {
     { question: "휠체어로 이용할 수 있나요?", answer: "휠체어 이용 가능 출입구와 좌석, 화장실이 있습니다." },
     { question: "포장 메뉴는 할인되나요?", answer: "반조리 단품은 1인 14,000원, 반조리 세트는 1인 19,000원으로 준비되어 있습니다. 단품은 2인 이상 주문입니다." },
   ]);
-  assert.deepEqual(
-    REVIEW_ITEMS.map(({ title, summary }) => ({ title, summary })),
-    [
-      { title: "부드러운 등갈비와 만족스러운 맛", summary: "최근 확인한 방문자 후기와 반응 집계에서 음식의 맛과 고기 품질이 반복적으로 언급됩니다." },
-      { title: "샤브식 등갈비와 다양한 셀프바", summary: "채소와 사리를 취향대로 더해 끓이고 메밀전, 임궁밥, 수제우유빙수까지 이어지는 식사 경험이 언급됩니다." },
-      { title: "가족외식과 회식에 편한 공간", summary: "넓고 깔끔한 공간, 단체 이용과 가족 방문, 친절한 응대가 반복적으로 언급됩니다." },
-    ],
-  );
   assert.deepEqual(
     DINING_STEPS.map(({ number, title, body, alt }) => ({ number, title, body, alt })),
     [
